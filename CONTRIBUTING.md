@@ -146,10 +146,10 @@ the "F# Style Conventions" section of [AGENTS.md](AGENTS.md).
 
 ## Git workflow
 
-- Branch prefixes: `feat/`, `fix/`, `chore/`, plus Renovate's `renovate/` for fixing a failing Renovate PR in place (the Husky pre-commit hook and `/ship` reject others)
+- Branch prefixes: `feat/`, `fix/`, `chore/`, plus Renovate's `renovate/` for fixing a failing Renovate PR in place (the Husky pre-commit hook and `/ship-pr` reject others)
 - Commit format: gitmoji + conventional commits (e.g. `✨ feat: add reading form`)
 - Merge strategy: squash-merge via PR — one clean commit per PR on `main`
-- `main` requires all six CI checks to pass (repository ruleset); `/ship` queues the
+- `main` requires all six CI checks to pass (repository ruleset); `/ship-pr` queues the
   merge with `gh pr merge --auto --squash`, so GitHub merges only once they're green
 - Never commit directly to `main`
 

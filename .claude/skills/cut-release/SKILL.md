@@ -178,7 +178,7 @@ git status --short docs/screenshots/
 ```
 
 Show the user the commit message and **wait for approval**, then commit and
-**merge it to `main`** via the `ship` skill (PR body: a single `## Summary`
+**merge it to `main`** via the `ship-pr` skill (PR body: a single `## Summary`
 section; it merges only once CI is green) before proceeding:
 
 ```bash
