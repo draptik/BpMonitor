@@ -19,6 +19,7 @@ jobs:
   lint-markdown:
     name: Lint Markdown
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     steps:
       - uses: actions/checkout@v7.0.1
@@ -39,6 +40,7 @@ jobs:
   lint-js:
     name: Lint JS
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     steps:
       - uses: actions/checkout@v7.0.1
@@ -56,6 +58,7 @@ jobs:
   lint-shell:
     name: Lint Shell & Actions
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     steps:
       - uses: actions/checkout@v7.0.1
@@ -90,6 +93,7 @@ jobs:
   lint-renovate:
     name: Lint Renovate config
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     steps:
       - uses: actions/checkout@v7.0.1
@@ -104,6 +108,7 @@ jobs:
   lint-fsharp:
     name: Lint F#
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     steps:
       - uses: actions/checkout@v7.0.1
@@ -130,6 +135,7 @@ jobs:
   build-and-test:
     name: Build & Test
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
       pull-requests: write
       contents: write
@@ -244,17 +250,27 @@ jobs:
       # Only main's coverage belongs on the badge; PR runs would overwrite it.
       - name: Push coverage badge to badges branch
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          # token goes in a per-command header, never into .git/config
+          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          git_auth() { git -c "http.https://github.com/.extraheader=$auth" "$@"; }
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git remote set-url origin https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}
-          if git fetch origin badges:badges 2>/dev/null; then
+          # exit code 2 means "no such branch"; any other failure must fail the step, not orphan the history
+          status=0
+          git_auth ls-remote --exit-code --heads origin badges >/dev/null || status=$?
+          if [ "$status" -eq 0 ]; then
+            git_auth fetch origin badges:badges
             git checkout badges
-          else
+          elif [ "$status" -eq 2 ]; then
             git checkout --orphan badges
             git rm -rf . 2>/dev/null || true
+          else
+            exit "$status"
           fi
           cp code/CoverageReport/badge_linecoverage.svg coverage.svg
           git add coverage.svg
           git diff --cached --quiet || git commit -m "chore: update coverage badge"
-          git push origin badges --force
+          git_auth push origin badges
