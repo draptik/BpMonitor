@@ -29,6 +29,8 @@ jobs:
           trivy image
           --severity CRITICAL,HIGH
           --ignore-unfixed
+          --ignorefile .trivyignore.yaml
+          --skip-version-check
           --format sarif
           --output trivy.sarif
           ghcr.io/draptik/bpmonitor-web:latest
