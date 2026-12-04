@@ -114,6 +114,8 @@ jobs:
       - name: Scan image
         env:
           VERSION: ${{ steps.meta.outputs.version }}
+          # mise run would install every tool in mise.toml; scanning needs only trivy
+          MISE_TASK_RUN_AUTO_INSTALL: "false"
         run: mise run scan:image -- "ghcr.io/draptik/bpmonitor-web:${VERSION}"
 
       - name: Push image
