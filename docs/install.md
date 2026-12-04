@@ -11,6 +11,12 @@ BpMonitor Web ships as a self-contained Linux binary — no .NET runtime require
      https://github.com/draptik/BpMonitor/releases/latest/download/bpmonitor-web-linux-x64.tar.gz
    ```
 
+   Optionally, check that the tarball was built by this repository's release workflow (needs the [GitHub CLI](https://cli.github.com/)):
+
+   ```bash
+   gh attestation verify bpmonitor-web-linux-x64.tar.gz --repo draptik/BpMonitor
+   ```
+
 2. Extract to your install directory:
 
    ```bash
@@ -73,3 +79,11 @@ docker compose -f docs/example-deploy/docker-compose.yml up -d
 ```
 
 See [docs/example-deploy/README.md](example-deploy/README.md) for container configuration, Podman, and systemd Quadlet instructions.
+
+Each released image carries a build provenance attestation and a CycloneDX SBOM. To check that an image was built by this repository's release workflow:
+
+```bash
+gh attestation verify oci://ghcr.io/draptik/bpmonitor-web:<version> --repo draptik/BpMonitor
+```
+
+Add `--predicate-type https://cyclonedx.org/bom` to check the SBOM attestation instead.

@@ -14,6 +14,8 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: write
+      id-token: write
+      attestations: write
 
     steps:
       - uses: actions/checkout@v7.0.1
@@ -47,6 +49,11 @@ jobs:
         run: >
           tar -czf code/bpmonitor-web-linux-x64.tar.gz
           -C code/publish-web bpmonitor-web appsettings.json wwwroot
+
+      - name: Attest web bundle provenance
+        uses: actions/attest-build-provenance@v4.2.2
+        with:
+          subject-path: code/bpmonitor-web-linux-x64.tar.gz
 
       - name: Compose release notes
         run: |
@@ -94,6 +101,8 @@ jobs:
     permissions:
       contents: read
       packages: write
+      id-token: write
+      attestations: write
 
     steps:
       - uses: actions/checkout@v7.0.1
@@ -142,5 +151,35 @@ jobs:
           MISE_TASK_RUN_AUTO_INSTALL: "false"
         run: mise run scan:image -- "ghcr.io/draptik/bpmonitor-web:${VERSION}"
 
+      - name: Generate SBOM
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: >
+          trivy image --skip-version-check
+          --format cyclonedx --output sbom.cdx.json
+          "ghcr.io/draptik/bpmonitor-web:${VERSION}"
+
       - name: Push image
-        run: docker push --all-tags ghcr.io/draptik/bpmonitor-web
+        id: push
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          docker push --all-tags ghcr.io/draptik/bpmonitor-web
+          # attestations bind to the registry digest, which only exists after the push
+          ref=$(docker inspect --format '{{index .RepoDigests 0}}' "ghcr.io/draptik/bpmonitor-web:${VERSION}")
+          echo "digest=${ref#*@}" >> "$GITHUB_OUTPUT"
+
+      - name: Attest image provenance
+        uses: actions/attest-build-provenance@v4.2.2
+        with:
+          subject-name: ghcr.io/draptik/bpmonitor-web
+          subject-digest: ${{ steps.push.outputs.digest }}
+          push-to-registry: true
+
+      - name: Attest image SBOM
+        uses: actions/attest-sbom@v4.1.0
+        with:
+          subject-name: ghcr.io/draptik/bpmonitor-web
+          subject-digest: ${{ steps.push.outputs.digest }}
+          sbom-path: sbom.cdx.json
+          push-to-registry: true
