@@ -11,6 +11,7 @@ jobs:
     # No GitHub release for an image the scan blocked.
     needs: publish-image
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: write
 
@@ -67,6 +68,7 @@ jobs:
   publish-image:
     name: Publish container image
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
       contents: read
       packages: write
