@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- Release tarballs and container images now come with signed build provenance, and images with a software bill of materials (SBOM), so you can check with `gh attestation verify` that a download was built by this repository. See the install guide.
+
 ## [1.19.1] - 2026-12-04
 
 ### Security

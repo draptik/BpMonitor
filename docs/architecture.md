@@ -224,6 +224,8 @@ See [CONTRIBUTING.md](../CONTRIBUTING.md#linting-and-formatting) for the command
 
 **Release gate:** `release.yml` first waits for the tagged commit's `ci.yml` run on main and stops if it failed or doesn't exist, so only a commit that passed main's CI is published.
 
+**Provenance:** the release tarball and the pushed image (by registry digest) get GitHub build provenance attestations via `actions/attest-build-provenance`; the image also gets a Trivy-generated CycloneDX SBOM attested via `actions/attest-sbom`. Both image attestations are stored in GHCR next to the image (`push-to-registry`). Verify with `gh attestation verify` (see `docs/install.md`). The image is built with `load: true` for the pre-push scan, which drops BuildKit's own provenance, hence the separate attestation steps.
+
 **Image scanning:** `release.yml` builds the image into the runner's Docker daemon, runs `mise run scan:image` on it, and only then pushes to GHCR (the GitHub release job waits for it), so a release with a fixable CRITICAL/HIGH CVE never reaches `:latest`. Trivy comes from mise, not `aquasecurity/trivy-action` (its tags were hijacked in March 2026). `image-scan.yml` rescans `:latest` weekly into the Security tab, since base-image CVEs appear after a release; fixing one needs a new release. The Containerfile pins both .NET base images by digest, so each MCR republish becomes a grouped, automerged Renovate PR; cut a patch release after it merges so the fix ships.
 
 **Link checking:** `link-check.yml` runs lychee weekly rather than per PR (external links break without a commit here) and keeps one "Broken links in docs" issue up to date.
