@@ -14,7 +14,7 @@ with `git add`, then run `scripts/ship-pr.sh "<gitmoji + conventional title>"`.
 It opens `$EDITOR` for the PR summary, watches CI, and only merges after
 explicit confirmation. Keep it in sync with this skill when the process changes.
 
-Inside Claude, the `ship` skill (`/ship`) runs the rest of the flow
+Inside Claude, the `ship-pr` skill (`/ship-pr`) runs the rest of the flow
 end-to-end — push, PR, CI wait, squash-merge, cleanup — without per-step
 confirmation, auto-merging once CI is green. It never commits: commit first
 (with the message approved), since it aborts on uncommitted changes.

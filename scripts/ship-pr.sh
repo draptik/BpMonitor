@@ -12,7 +12,7 @@ Usage:
   scripts/ship-pr.sh "<gitmoji + conventional commit/PR title>"
 
   scripts/ship-pr.sh --yes --body-file <file> ["<title>"]
-    Non-interactive (used by the `ship` skill): never commits, takes the PR
+    Non-interactive (used by the `ship-pr` skill): never commits, takes the PR
     body from <file>, skips confirm prompts. The title defaults to the commit
     subject when the branch has exactly one commit. If the PR already exists,
     <file> replaces its body.

@@ -1,5 +1,5 @@
 ---
-name: ship
+name: ship-pr
 description: Push the already-committed branch, open a PR, wait for CI, and squash-merge once green — the full "push, open PR, merge once CI passes" flow in one invocation. Commit (with the user's approval of the message) before invoking. Invoke when the user wants to ship the current branch's commits end-to-end.
 model: haiku
 context: fork
