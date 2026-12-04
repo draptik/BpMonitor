@@ -7,9 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.19.2] - 2026-12-05
+
 ### Security
 
-- Release tarballs and container images now come with signed build provenance, and images with a software bill of materials (SBOM), so you can check with `gh attestation verify` that a download was built by this repository. See the install guide.
+- Release tarballs and container images come with signed build provenance, and images with a software bill of materials (SBOM), so you can check with `gh attestation verify` that a download was built by this repository. See the install guide.
+- **Deployment:** No application, configuration or database changes; pull the new image and restart if you want the attested build.
 
 ## [1.19.1] - 2026-12-04
 
@@ -663,7 +666,8 @@ First stable release of the BpMonitor web app.
 
 - Initial GitHub release workflow and `install.sh` for automated deployment.
 
-[Unreleased]: https://github.com/draptik/BpMonitor/compare/v1.19.1...HEAD
+[Unreleased]: https://github.com/draptik/BpMonitor/compare/v1.19.2...HEAD
+[1.19.2]: https://github.com/draptik/BpMonitor/compare/v1.19.1...v1.19.2
 [1.19.1]: https://github.com/draptik/BpMonitor/compare/v1.19.0...v1.19.1
 [1.19.0]: https://github.com/draptik/BpMonitor/compare/v1.18.1...v1.19.0
 [1.18.1]: https://github.com/draptik/BpMonitor/compare/v1.18.0...v1.18.1
