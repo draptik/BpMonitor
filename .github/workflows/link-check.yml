@@ -32,6 +32,8 @@ jobs:
         env:
           # avoids GitHub's anonymous rate limit for github.com links
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # mise run would install every tool in mise.toml; a failed install must not read as broken links
+          MISE_TASK_RUN_AUTO_INSTALL: "false"
         run: |
           if mise run lint:links -- --format markdown --output lychee-report.md; then
             echo "broken=false" >> "$GITHUB_OUTPUT"

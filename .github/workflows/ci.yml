@@ -236,7 +236,8 @@ jobs:
 
       - name: Post coverage comment on PR
         uses: marocchino/sticky-pull-request-comment@v3.0.5
-        if: github.event_name == 'pull_request'
+        # fork PRs get a read-only token; commenting would fail the required check
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
         with:
           path: code/CoverageReport/SummaryGithub.md
 
