@@ -6,12 +6,13 @@ on:
   pull_request:
     branches: ["main"]
 
-# A new push to a PR supersedes its older run; runs on main always finish.
+# A new push to a PR supersedes its older run; each main commit gets its own
+# group, so none is cancelled while pending and every one has a CI result.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
-# Jobs that need more (build-and-test) widen this themselves.
+# Jobs that need more widen this themselves.
 permissions:
   contents: read
 
@@ -138,7 +139,7 @@ jobs:
     timeout-minutes: 30
     permissions:
       pull-requests: write
-      contents: write
+      contents: read
 
     steps:
       - uses: actions/checkout@v7.0.1
@@ -190,14 +191,21 @@ jobs:
       - name: Install Playwright OS dependencies
         timeout-minutes: 15
         run: |
-          if ! timeout --kill-after=10s 3m pwsh bin/Release/net11.0/playwright.ps1 install-deps chromium firefox; then
+          status=0
+          timeout --kill-after=10s 3m pwsh bin/Release/net11.0/playwright.ps1 install-deps chromium firefox || status=$?
+          # 124/137: timed out; any other failure isn't the mirror's fault
+          if [ "$status" -eq 124 ] || [ "$status" -eq 137 ]; then
             echo "::warning::Playwright OS dependency install timed out on the Azure mirror; retrying via archive.ubuntu.com"
-            sudo sed -i '/azure\.archive\.ubuntu\.com/d' /etc/apt/apt-mirrors.txt
+            if [ -f /etc/apt/apt-mirrors.txt ]; then
+              sudo sed -i '/azure\.archive\.ubuntu\.com/d' /etc/apt/apt-mirrors.txt
+            fi
             # timeout can't signal the root apt-get spawned via sudo, so it would keep holding the dpkg lock.
             sudo pkill -x apt-get || true
             while pgrep -x 'apt-get|dpkg' > /dev/null; do sleep 1; done
             sudo dpkg --configure -a
             pwsh bin/Release/net11.0/playwright.ps1 install-deps chromium firefox
+          elif [ "$status" -ne 0 ]; then
+            exit "$status"
           fi
         working-directory: code/BpMonitor.Web.E2E.Tests
 
@@ -248,8 +256,39 @@ jobs:
           path: code/CoverageReport/SummaryGithub.md
 
       # Only main's coverage belongs on the badge; PR runs would overwrite it.
-      - name: Push coverage badge to badges branch
+      - name: Upload coverage badge
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: coverage-badge
+          path: code/CoverageReport/badge_linecoverage.svg
+          retention-days: 1
+
+  # Separate job so the PR's code never runs with a token that can push.
+  coverage-badge:
+    name: Push coverage badge
+    needs: build-and-test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    # parallel main runs would race on the non-forced push
+    concurrency:
+      group: coverage-badge
+      cancel-in-progress: false
+
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          name: coverage-badge
+          path: ${{ runner.temp }}/badge
+
+      - name: Push coverage badge to badges branch
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -270,7 +309,7 @@ jobs:
           else
             exit "$status"
           fi
-          cp code/CoverageReport/badge_linecoverage.svg coverage.svg
+          cp "$RUNNER_TEMP/badge/badge_linecoverage.svg" coverage.svg
           git add coverage.svg
           git diff --cached --quiet || git commit -m "chore: update coverage badge"
           git_auth push origin badges

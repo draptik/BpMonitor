@@ -65,8 +65,30 @@ jobs:
           # stable release.
           prerelease: ${{ contains(github.ref_name, '-') }}
 
+  ci-passed:
+    name: Require green CI on main
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      actions: read
+
+    steps:
+      # Only a commit that went through main's CI may be released; waits if that run is still going.
+      - name: Wait for the tagged commit's CI run on main
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          run_id=$(gh run list --workflow ci.yml --branch main --event push --commit "$GITHUB_SHA" --limit 1 --json databaseId --jq '.[0].databaseId')
+          if [ -z "$run_id" ]; then
+            echo "::error::$GITHUB_SHA has no CI run on main; tag a commit on main"
+            exit 1
+          fi
+          gh run watch "$run_id" --exit-status --interval 30
+
   publish-image:
     name: Publish container image
+    needs: ci-passed
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
