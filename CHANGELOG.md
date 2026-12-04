@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.19.1] - 2026-12-04
+
+### Security
+
+- The container image is rebuilt on the latest .NET 11 runtime and base-layer security fixes from Microsoft.
+- **Deployment:** No configuration or database changes; pull the new image and restart.
+
 ### Maintenance
 
 - Renovate pins the .NET base images by digest and opens a PR whenever Microsoft republishes them, so runtime security fixes no longer wait for someone to notice. No user-facing changes.
@@ -652,7 +659,8 @@ First stable release of the BpMonitor web app.
 
 - Initial GitHub release workflow and `install.sh` for automated deployment.
 
-[Unreleased]: https://github.com/draptik/BpMonitor/compare/v1.19.0...HEAD
+[Unreleased]: https://github.com/draptik/BpMonitor/compare/v1.19.1...HEAD
+[1.19.1]: https://github.com/draptik/BpMonitor/compare/v1.19.0...v1.19.1
 [1.19.0]: https://github.com/draptik/BpMonitor/compare/v1.18.1...v1.19.0
 [1.18.1]: https://github.com/draptik/BpMonitor/compare/v1.18.0...v1.18.1
 [1.18.0]: https://github.com/draptik/BpMonitor/compare/v1.17.0...v1.18.0
