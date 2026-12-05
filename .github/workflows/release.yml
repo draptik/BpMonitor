@@ -62,7 +62,7 @@ jobs:
           scripts/release-notes.sh "${GITHUB_REF_NAME}" >> release-body.md
 
       - name: Create GitHub release
-        uses: softprops/action-gh-release@v3.0.4
+        uses: softprops/action-gh-release@v3.0.5
         with:
           files: |
             code/bpmonitor-web-linux-x64.tar.gz
