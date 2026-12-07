@@ -21,7 +21,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: jdx/mise-action@v5.4.0
+      - uses: jdx/mise-action@v5.5.0
         with:
           install_args: trivy
 

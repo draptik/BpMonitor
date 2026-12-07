@@ -138,7 +138,7 @@ jobs:
           build-args: |
             VERSION=${{ steps.meta.outputs.version }}
 
-      - uses: jdx/mise-action@v5.4.0
+      - uses: jdx/mise-action@v5.5.0
         with:
           install_args: trivy
           # a release must not restore a cache other runs could have written

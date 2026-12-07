@@ -27,7 +27,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: jdx/mise-action@v5.4.0
+      - uses: jdx/mise-action@v5.5.0
 
       - name: Run markdownlint-cli2
         run: mise run lint:md
@@ -48,7 +48,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: jdx/mise-action@v5.4.0
+      - uses: jdx/mise-action@v5.5.0
 
       - name: Run Biome
         run: mise run lint:js
@@ -66,7 +66,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: jdx/mise-action@v5.4.0
+      - uses: jdx/mise-action@v5.5.0
 
       - name: Run shellcheck
         run: mise run lint:shell
@@ -101,7 +101,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: jdx/mise-action@v5.4.0
+      - uses: jdx/mise-action@v5.5.0
 
       - name: Run renovate-config-validator
         run: mise run lint:renovate
