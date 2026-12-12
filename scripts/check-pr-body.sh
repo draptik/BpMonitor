@@ -4,7 +4,7 @@ set -euo pipefail
 
 body=$(cat)
 
-if printf '%s' "$body" | grep -qiE "generated with claude code|🤖|## Test plan|claude-session|claude\.ai/code/session"; then
+if grep -qiE "generated with claude code|🤖|## Test plan|claude-session|claude\.ai/code/session" <<< "$body"; then
   echo "PR body is a Summary section only — no Test plan section, no Generated-with-Claude-Code footer/emoji, no Claude-Session link." >&2
   exit 1
 fi

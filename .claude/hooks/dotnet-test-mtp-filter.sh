@@ -15,7 +15,7 @@ stripped=${command//--filter-method/}
 stripped=${stripped//--filter-not-namespace/}
 stripped=${stripped//--filter-namespace/}
 
-if printf '%s' "$stripped" | grep -qE -- '--filter\b'; then
+if grep -qE -- '--filter\b' <<< "$stripped"; then
   jq -n '{hookSpecificOutput:{hookEventName:"PreToolUse",permissionDecision:"deny",
     permissionDecisionReason:"AGENTS.md: this repo runs tests on Microsoft.Testing.Platform, not VSTest — there is no top-level --filter. Use: dotnet test <project> -- --filter-method \"*Name*\""}}'
 fi
