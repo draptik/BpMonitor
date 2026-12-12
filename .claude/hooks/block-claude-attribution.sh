@@ -12,16 +12,16 @@ deny() {
 
 case "$cmd" in
   *"git commit"*)
-    if printf '%s' "$cmd" | grep -qi "co-authored-by"; then
+    if grep -qi "co-authored-by" <<< "$cmd"; then
       deny "git-workflow skill: NEVER add a Co-Authored-By trailer to commits — no Claude attribution, no exceptions."
     fi
-    if printf '%s' "$cmd" | grep -qi "claude-session"; then
+    if grep -qi "claude-session" <<< "$cmd"; then
       deny "git-workflow skill: NEVER add a Claude-Session trailer/link to commits — no session IDs, no exceptions."
     fi
     ;;
   *"gh pr create"*|*"gh pr edit"*)
     body=""
-    if printf '%s' "$cmd" | grep -qi -- "--body-file"; then
+    if grep -qi -- "--body-file" <<< "$cmd"; then
       body_file=$(printf '%s' "$cmd" | grep -oP -- '--body-file[= ]\K\S+' || true)
       if [ -n "$body_file" ] && [ -f "$body_file" ]; then
         body=$(cat "$body_file")

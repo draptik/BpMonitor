@@ -21,12 +21,12 @@ case "$cmd" in
   *"gh pr create"*)
     reminder="git-workflow skill: PR title must be gitmoji + conventional commits (it becomes the squash-merge commit). PR body is a Summary section only — no Test plan section, no Generated-with-Claude-Code footer."
     preflight=""
-    if ! git diff --name-only main...HEAD 2>/dev/null | grep -q "^CHANGELOG.md$"; then
+    if ! grep -q "^CHANGELOG.md$" < <(git diff --name-only main...HEAD 2>/dev/null); then
       preflight="$preflight CHANGELOG.md has no changes on this branch — add an [Unreleased] bullet if this is user-facing."
     fi
-    if git diff --name-only --diff-filter=A main...HEAD 2>/dev/null | grep -q "\.fsproj$"; then
+    if grep -q "\.fsproj$" < <(git diff --name-only --diff-filter=A main...HEAD 2>/dev/null); then
       touched=$(git diff --name-only main...HEAD 2>/dev/null)
-      if ! printf '%s' "$touched" | grep -q "^docs/architecture.md$" || ! printf '%s' "$touched" | grep -q "^AGENTS.md$"; then
+      if ! grep -q "^docs/architecture.md$" <<< "$touched" || ! grep -q "^AGENTS.md$" <<< "$touched"; then
         preflight="$preflight A new project was added — update both docs/architecture.md and AGENTS.md in this branch."
       fi
     fi
