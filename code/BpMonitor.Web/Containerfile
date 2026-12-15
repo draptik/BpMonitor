@@ -2,7 +2,7 @@
 # Build context must be the `code/` directory so the referenced projects
 # (Core, Data, Charts) are available:
 #   podman build -t bpmonitor-web -f BpMonitor.Web/Containerfile .
-FROM mcr.microsoft.com/dotnet/sdk:11.0@sha256:6a14ece77c00a311b43289dd63ba7ae5aec70242374648fb9c32e629a1434f7d AS build
+FROM mcr.microsoft.com/dotnet/sdk:11.0@sha256:2a660309f71c98a08ed4f643fa97af262918c1ceb692121c05b08ad9b5e36e01 AS build
 WORKDIR /src
 COPY . .
 # Must be valid SemVer: -p:Version also sets the NuGet package version that restore validates.
@@ -12,7 +12,7 @@ RUN dotnet publish BpMonitor.Web/BpMonitor.Web.fsproj -c Release -p:Version=$VER
 
 # Chiseled: no shell or package manager, so far fewer base-image CVEs.
 # -extra adds the ICU culture data the German UI formatting needs.
-FROM mcr.microsoft.com/dotnet/aspnet:11.0-resolute-chiseled-extra@sha256:d593c0a912867bbc887bc558ac2dce9bee7d78a37d9be693bec77e45a8a00d33 AS runtime
+FROM mcr.microsoft.com/dotnet/aspnet:11.0-resolute-chiseled-extra@sha256:62902a8f21a98ade71a906ba685357939da9c385528ca7b36a3708f04e676e7f AS runtime
 WORKDIR /app
 COPY --from=build /app .
 
