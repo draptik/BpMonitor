@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.19.3] - 2026-12-22
+
+### Security
+
+- The container image and the release tarball ship the .NET 11.0.1 runtime, and the image's base layer is updated, fixing nine high-severity vulnerabilities in .NET, ASP.NET Core and the system C library.
+- **Deployment:** No configuration or database changes; pull the new image (or download the new tarball) and restart.
+
 ## [1.19.2] - 2026-12-05
 
 ### Security
@@ -666,7 +673,8 @@ First stable release of the BpMonitor web app.
 
 - Initial GitHub release workflow and `install.sh` for automated deployment.
 
-[Unreleased]: https://github.com/draptik/BpMonitor/compare/v1.19.2...HEAD
+[Unreleased]: https://github.com/draptik/BpMonitor/compare/v1.19.3...HEAD
+[1.19.3]: https://github.com/draptik/BpMonitor/compare/v1.19.2...v1.19.3
 [1.19.2]: https://github.com/draptik/BpMonitor/compare/v1.19.1...v1.19.2
 [1.19.1]: https://github.com/draptik/BpMonitor/compare/v1.19.0...v1.19.1
 [1.19.0]: https://github.com/draptik/BpMonitor/compare/v1.18.1...v1.19.0
