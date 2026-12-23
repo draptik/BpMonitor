@@ -10,7 +10,7 @@ typos = "1.53.0"
 vale = "3.32.0"
 zizmor = "1.33.1"
 lychee = "0.24.2"
-"npm:typescript" = "7.0.2"
+"npm:typescript" = "7.1.2"
 # @yarnpkg/libzip 3.2.2 was hand-published by Yarn's maintainer without provenance (3.2.0/3.2.1 had it)
 "npm:renovate" = { version = "44.263.5", trust_policy_excludes = ["@yarnpkg/libzip@3.2.2"] }
 
