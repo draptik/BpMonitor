@@ -24,6 +24,10 @@ type SettingsSectionMemoryTests(fixture: ChromiumFixture) =
 
       do! details.Locator("summary").First.ClickAsync()
 
+      // toggle fires asynchronously after the click; reloading before it is saved loses the state
+      let! _ =
+        page.WaitForFunctionAsync("() => localStorage.getItem('details-open:settings-goal-range') === '0'")
+
       let! _ = page.ReloadAsync()
 
       let! isOpen = details.GetAttributeAsync("open")
