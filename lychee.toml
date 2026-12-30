@@ -2,6 +2,8 @@
 max_concurrency = 8
 timeout = 20
 max_retries = 2
+# seconds; the short default does not outlast a brief 503 from a publisher or GitHub
+retry_wait_time = 10
 
 exclude = [
   # publishers that answer bots with 403; the links work in a browser
