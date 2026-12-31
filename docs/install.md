@@ -68,7 +68,58 @@ All settings live in `appsettings.json`; override any of them with environment v
 - **Secure cookies** — set `BpMonitor__SecureCookies=true` when serving over HTTPS (e.g. behind a TLS reverse proxy) so the auth cookie is only sent over TLS.
 - **"Remember me" duration** — `BpMonitor__RememberMeDays` (default `30`, clamped to 1–400).
 - **Data Protection keys** — `BpMonitor__DataProtectionKeyPath` sets where the keys that encrypt the auth cookie live. Unset, they go under the user's home directory, which is fine for a manual install. The container image sets `/data/keys`, next to the database, so "remember me" sessions survive a container recreation.
+- **Login through an OIDC provider** — `BpMonitor__Oidc__*`, off by default; see [OIDC login](#oidc-login).
 - **Health check** — `GET /health` reports database reachability (`200`/`503`); see [Health check](example-deploy/README.md#health-check).
+
+## OIDC login
+
+Members can also sign in through an OpenID Connect (OIDC) provider such as
+[Authelia](https://www.authelia.com/). Name and password keep working next to it, even while the
+provider is down.
+
+1. Register BpMonitor at the provider with the redirect URI
+   `https://<bpmonitor-host>/login/oidc/callback`. For Authelia:
+
+   ```yaml
+   identity_providers:
+     oidc:
+       clients:
+         - client_id: "bpmonitor"
+           client_name: "BpMonitor"
+           client_secret: "<hash of the client secret>"
+           authorization_policy: "one_factor"
+           require_pkce: true
+           pkce_challenge_method: "S256"
+           redirect_uris:
+             - "https://<bpmonitor-host>/login/oidc/callback"
+           scopes:
+             - "openid"
+             - "profile"
+           token_endpoint_auth_method: "client_secret_post"
+   ```
+
+   `client_secret_post` is required: with `client_secret_basic`, Authelia refuses the login.
+
+2. Configure BpMonitor and restart it. An incomplete configuration stops the start, and the log
+   names the missing settings.
+
+   | Variable | Value |
+   | --- | --- |
+   | `BpMonitor__Oidc__Authority` | the provider's URL, e.g. `https://auth.example.org` (HTTPS, except on the same machine) |
+   | `BpMonitor__Oidc__ClientId` | `bpmonitor` |
+   | `BpMonitor__Oidc__ClientSecret` | the client secret in plain text; keep it out of version control |
+   | `BpMonitor__Oidc__PublicUrl` | the URL browsers use for BpMonitor, e.g. `https://bp.example.org` |
+   | `BpMonitor__Oidc__DisplayName` | the provider's name on the login button (default `OpenID Connect`) |
+
+3. As an admin, open **Members**, edit a member and enter their username at the provider. Only
+   linked, active members can sign in this way; accounts are never created automatically. A linked
+   member doesn't need a BpMonitor password.
+
+An OIDC login always keeps the member signed in, for `BpMonitor__RememberMeDays`. Blocking someone at
+the provider doesn't end that session, so deactivate the member in BpMonitor as well.
+
+**Use only a provider where people can't change their own username**, because the username decides
+whose readings they see.
 
 ## Docker Compose
 

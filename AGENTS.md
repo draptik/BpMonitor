@@ -66,7 +66,7 @@ code/
 ├── BpMonitor.Export.Tests
 ├── BpMonitor.Charts            # Plotly.NET chart generation → HTML output
 ├── BpMonitor.Charts.Tests
-├── BpMonitor.Web               # Falco web app (login + per-member auth, landing, add, history, recent, trends, settings, members, health pages); Serilog structured stdout logging
+├── BpMonitor.Web               # Falco web app (login + per-member auth, optional OIDC login, landing, add, history, recent, trends, settings, members, health pages); Serilog structured stdout logging
 ├── BpMonitor.Web.Tests
 ├── BpMonitor.Web.E2E.Tests     # Playwright .NET browser smoke tests against a real out-of-process BpMonitor.Web instance
 ├── BpMonitor.Arch.Tests        # ArchUnit Clean Architecture rules + project hygiene (every .fs compiled)
@@ -153,7 +153,7 @@ Behavior every `I*Repository` implementation shares goes in `BpMonitor.Data.Test
 
 `BpMonitor.Arch.Tests` uses `DoNotResideInNamespaceMatching("Microsoft\\.CodeCoverage.*")` in its type filters to exclude coverage-injected tracker types from ArchUnitNET dependency checks.
 
-`BpMonitor.Web.E2E.Tests` boots one out-of-process `BpMonitor.Web` (fresh temp SQLite, no demo data) shared by the whole assembly; each test class gets its own family member, not its own app — one app per class was the CI flakiness source (`AppFixture`, `ChromiumFixture`/`FirefoxFixture` in `WebAppFixture.fs`). Firefox catches spec violations Chromium tolerates (e.g. non-finite `MouseEventInit` fields). Run `mise run test:e2e-setup` once to install both browsers.
+`BpMonitor.Web.E2E.Tests` boots one out-of-process `BpMonitor.Web` (fresh temp SQLite, no demo data) shared by the whole assembly; each test class gets its own family member, not its own app — one app per class was the CI flakiness source (`AppFixture`, `ChromiumFixture`/`FirefoxFixture` in `WebAppFixture.fs`). The app runs with OIDC login on, against an in-process `FakeOidcProvider`. Firefox catches spec violations Chromium tolerates (e.g. non-finite `MouseEventInit` fields). Run `mise run test:e2e-setup` once to install both browsers.
 
 ## Dev Tooling
 

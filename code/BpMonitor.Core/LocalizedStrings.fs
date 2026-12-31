@@ -62,6 +62,9 @@ type LoginStrings =
     PasswordCannotBeEmpty: string
     PasswordsDoNotMatch: string
     PasswordTooShort: int -> string
+    SignInWith: string -> string
+    OidcNotMapped: string -> string
+    OidcFailed: string -> string
   }
 
 type ReadingPageStrings =
@@ -103,6 +106,7 @@ type MemberPageStrings =
     BackToMembers: string
     AdminCheckboxLabel: string
     ActiveCheckboxLabel: string
+    OidcUsername: string -> string
     LanguageTitle: string
     GoalRangeTitle: string
     SystolicMin: string
@@ -165,6 +169,7 @@ type ErrorStrings =
     NotAValidDate: string -> string -> string
     NameIsEmpty: string
     NameAlreadyTaken: string
+    OidcUsernameAlreadyTaken: string
     AtLeastOneActiveAdmin: string
     SystolicMinMustBeLessThanMax: string
     DiastolicMinMustBeLessThanMax: string
@@ -264,6 +269,10 @@ module LocalizedStrings =
           PasswordCannotBeEmpty = "Password cannot be empty"
           PasswordsDoNotMatch = "Passwords do not match"
           PasswordTooShort = fun n -> $"Password must be at least {n} characters"
+          SignInWith = fun provider -> $"Sign in with {provider}"
+          OidcNotMapped =
+            fun provider -> $"No active member is linked to your {provider} account. Ask your admin to link it."
+          OidcFailed = fun provider -> $"Signing in with {provider} failed. Try again, or use your password."
         }
       Reading =
         {
@@ -305,6 +314,7 @@ module LocalizedStrings =
           BackToMembers = "Back to members"
           AdminCheckboxLabel = " Admin"
           ActiveCheckboxLabel = " Active"
+          OidcUsername = fun provider -> $"Username at {provider}"
           LanguageTitle = "Language"
           GoalRangeTitle = "Goal Range"
           SystolicMin = "Systolic min"
@@ -365,6 +375,7 @@ module LocalizedStrings =
           NotAValidDate = fun label value -> $"{label}: '{value}' is not a valid date (expected dd.mm.yyyy)"
           NameIsEmpty = "Name cannot be empty"
           NameAlreadyTaken = "A member with this name already exists"
+          OidcUsernameAlreadyTaken = "Another member already uses this username"
           AtLeastOneActiveAdmin = "At least one member must be an active admin"
           SystolicMinMustBeLessThanMax = "Systolic min must be less than systolic max"
           DiastolicMinMustBeLessThanMax = "Diastolic min must be less than diastolic max"
@@ -448,6 +459,13 @@ module LocalizedStrings =
           PasswordCannotBeEmpty = "Passwort darf nicht leer sein"
           PasswordsDoNotMatch = "Passwörter stimmen nicht überein"
           PasswordTooShort = fun n -> $"Das Passwort muss mindestens {n} Zeichen lang sein"
+          SignInWith = fun provider -> $"Mit {provider} anmelden"
+          OidcNotMapped =
+            fun provider ->
+              $"Mit deinem Konto bei {provider} ist kein aktives Mitglied verknüpft. Bitte deinen Admin, es zu verknüpfen."
+          OidcFailed =
+            fun provider ->
+              $"Die Anmeldung mit {provider} hat nicht geklappt. Versuche es noch einmal oder nimm dein Passwort."
         }
       Reading =
         {
@@ -489,6 +507,7 @@ module LocalizedStrings =
           BackToMembers = "Zurück zu den Mitgliedern"
           AdminCheckboxLabel = " Admin"
           ActiveCheckboxLabel = " Aktiv"
+          OidcUsername = fun provider -> $"Benutzername bei {provider}"
           LanguageTitle = "Sprache"
           GoalRangeTitle = "Zielbereich"
           SystolicMin = "Systolisch min"
@@ -551,6 +570,7 @@ module LocalizedStrings =
           NotAValidDate = fun label value -> $"{label}: '{value}' ist kein gültiges Datum (erwartet: dd.mm.yyyy)"
           NameIsEmpty = "Name darf nicht leer sein"
           NameAlreadyTaken = "Ein Mitglied mit diesem Namen existiert bereits"
+          OidcUsernameAlreadyTaken = "Ein anderes Mitglied verwendet diesen Benutzernamen bereits"
           AtLeastOneActiveAdmin = "Mindestens ein Mitglied muss ein aktiver Admin sein"
           SystolicMinMustBeLessThanMax = "Systolisch min muss kleiner sein als Systolisch max"
           DiastolicMinMustBeLessThanMax = "Diastolisch min muss kleiner sein als Diastolisch max"

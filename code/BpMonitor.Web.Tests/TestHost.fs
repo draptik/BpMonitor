@@ -126,6 +126,31 @@ let contextWithUser (repo: IReadingRepository) (members: FamilyMember list) (log
 
   newCtx (buildServices repo memberRepo (emptyMedicationRepo ()) TimeProvider.System) user
 
+/// Variant of `contextWithMembers` with configuration settings, e.g. for OIDC.
+let contextWithConfig (settings: (string * string) list) (members: FamilyMember list) : HttpContext =
+  let services =
+    buildServices
+      (InMemoryReadingRepository(Some []) :> IReadingRepository)
+      (InMemoryFamilyMemberRepository(Some members) :> IFamilyMemberRepository)
+      (emptyMedicationRepo ())
+      TimeProvider.System
+
+  let config =
+    ConfigurationBuilder().AddInMemoryCollection(settings |> List.map KeyValuePair).Build()
+
+  services.AddSingleton<IConfiguration>(config) |> ignore
+  newCtx services (members |> List.tryHead |> Option.map buildPrincipal)
+
+/// Settings for a complete OIDC configuration.
+let oidcSettings =
+  [
+    "BpMonitor:Oidc:Authority", "https://auth.example.org"
+    "BpMonitor:Oidc:ClientId", "bpmonitor"
+    "BpMonitor:Oidc:ClientSecret", "secret"
+    "BpMonitor:Oidc:PublicUrl", "https://bp.example.org"
+    "BpMonitor:Oidc:DisplayName", "Authelia"
+  ]
+
 /// Variant of `context` with a caller-supplied member repository (e.g. one that simulates
 /// a concurrent admin change), signed in as `signedIn`.
 let contextWithMemberRepo (memberRepo: IFamilyMemberRepository) (signedIn: FamilyMember) : HttpContext =

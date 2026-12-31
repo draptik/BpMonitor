@@ -31,6 +31,7 @@
     <Compile Include="ReadingHandlerTests.fs" />
     <Compile Include="MemberHandlerTests.fs" />
     <Compile Include="LoginHandlerTests.fs" />
+    <Compile Include="OidcLoginTests.fs" />
     <Compile Include="TrendHandlerTests.fs" />
     <Compile Include="ExportHandlerTests.fs" />
     <Compile Include="RecentTestFixtures.fs" />

@@ -3,10 +3,34 @@ namespace BpMonitor.Web
 open System
 open BpMonitor.Core
 
+/// Why an OIDC login ended back on the login page; `slug` is its value in the URL.
+type OidcLoginError =
+  /// Signed in at the provider, but no active member has that username.
+  | NotMapped
+  /// Canceled, rejected, or the provider can't be reached.
+  | Failed
+
+module OidcLoginError =
+  let slug (error: OidcLoginError) =
+    match error with
+    | NotMapped -> "not-mapped"
+    | Failed -> "failed"
+
+  let tryParse (value: string) =
+    [ NotMapped; Failed ] |> List.tryFind (fun e -> slug e = value)
+
 /// Navigation targets used in redirects and links — single source of truth.
 module Routes =
   let home = "/"
   let login = "/login"
+  let loginOidc = "/login/oidc"
+  /// Where the provider sends the browser back; handled by the OIDC middleware, not by an endpoint.
+  let loginOidcCallback = "/login/oidc/callback"
+  let oidcErrorParam = "oidcError"
+
+  let loginWithOidcError (error: OidcLoginError) =
+    $"{login}?{oidcErrorParam}={OidcLoginError.slug error}"
+
   let logout = "/logout"
   let add = "/add"
   let history = "/history"

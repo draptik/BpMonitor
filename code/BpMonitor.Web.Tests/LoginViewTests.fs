@@ -9,7 +9,7 @@ open ViewTestHelpers
 
 [<Fact>]
 let ``loginPage renders sign-in form with username and password fields`` () =
-  let html = renderHtml (LoginViews.loginPage s [])
+  let html = renderHtml (LoginViews.loginPage s None [])
 
   test <@ html.Contains "Sign in" @>
   test <@ html.Contains "Username" @>
@@ -17,7 +17,7 @@ let ``loginPage renders sign-in form with username and password fields`` () =
 
 [<Fact>]
 let ``loginPage renders an unchecked remember-me checkbox`` () =
-  let html = renderHtml (LoginViews.loginPage s [])
+  let html = renderHtml (LoginViews.loginPage s None [])
 
   test <@ html.Contains "RememberMe" @>
   test <@ html.Contains "type=\"checkbox\"" @>
@@ -25,7 +25,7 @@ let ``loginPage renders an unchecked remember-me checkbox`` () =
 
 [<Fact>]
 let ``loginPage renders errors when provided`` () =
-  let html = renderHtml (LoginViews.loginPage s [ "Invalid name or password" ])
+  let html = renderHtml (LoginViews.loginPage s None [ "Invalid name or password" ])
 
   test <@ html.Contains "Invalid name or password" @>
 
@@ -62,3 +62,27 @@ let ``loginMember renders errors`` () =
     renderHtml (LoginViews.loginMember s defaultMember [ "Passwords do not match" ])
 
   test <@ html.Contains "Passwords do not match" @>
+
+let private oidc: OidcSettings =
+  {
+    Authority = "https://auth.example.org"
+    ClientId = "bpmonitor"
+    ClientSecret = "top-secret"
+    PublicUrl = "https://bp.example.org"
+    DisplayName = "Tom & Co"
+  }
+
+[<Fact>]
+let ``loginPage has no OIDC link when OIDC isn't configured`` () =
+  let html = renderHtml (LoginViews.loginPage s None [])
+
+  test <@ not (html.Contains Routes.loginOidc) @>
+
+// Absolute: the login has to start on the host the provider redirects back to.
+[<Fact>]
+let ``loginPage links to the OIDC login on the public URL, next to the password form`` () =
+  let html = renderHtml (LoginViews.loginPage s (Some oidc) [])
+
+  test <@ html.Contains "href=\"https://bp.example.org/login/oidc\"" @>
+  test <@ html.Contains "Sign in with Tom &amp; Co" @>
+  test <@ html.Contains FormFields.password @>

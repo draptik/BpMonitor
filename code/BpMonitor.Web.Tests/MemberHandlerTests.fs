@@ -257,3 +257,61 @@ let ``updateMember allows demoting one admin when another active admin exists`` 
   TestHost.run (AuthHandlers.withAdmin MemberHandlers.updateMember) ctx
 
   test <@ ctx.Response.StatusCode = 302 @>
+
+let private updateWithOidc (existing: FamilyMember list) (id: int) (oidcField: (string * string) list) =
+  let ctx = TestHost.contextWithConfig TestHost.oidcSettings existing
+  let target = existing |> List.find (fun m -> m.Id = id)
+  TestHost.setRouteId ctx id
+
+  TestHost.setForm
+    ctx
+    ([
+      FormFields.name, target.Name
+      FormFields.isAdmin, "on"
+      FormFields.isActive, "on"
+     ]
+     @ oidcField)
+
+  TestHost.run (AuthHandlers.withAdmin MemberHandlers.updateMember) ctx
+  let memberRepo = ctx.RequestServices.GetRequiredService<IFamilyMemberRepository>()
+  ctx, (memberRepo.GetById id).Value.OidcUsername
+
+[<Theory>]
+[<InlineData(" bart ", "bart")>]
+[<InlineData("   ", null)>]
+let ``updateMember stores the trimmed OIDC username, or none for a blank one`` (entered: string) (stored: string) =
+  let existing =
+    { adminMember 1 "Me" with
+        OidcUsername = Some "old"
+    }
+
+  let ctx, actual = updateWithOidc [ existing ] 1 [ FormFields.oidcUsername, entered ]
+
+  test <@ ctx.Response.StatusCode = 302 @>
+  test <@ actual = Option.ofObj stored @>
+
+// The form has no such field while OIDC isn't configured.
+[<Fact>]
+let ``updateMember keeps the OIDC username when the form doesn't send one`` () =
+  let existing =
+    { adminMember 1 "Me" with
+        OidcUsername = Some "bart"
+    }
+
+  let _, actual = updateWithOidc [ existing ] 1 []
+
+  test <@ actual = Some "bart" @>
+
+[<Fact>]
+let ``updateMember rejects an OIDC username that another member uses`` () =
+  let bart =
+    { adminMember 2 "Bart" with
+        OidcUsername = Some "bart"
+    }
+
+  let ctx, actual =
+    updateWithOidc [ adminMember 1 "Me"; bart ] 1 [ FormFields.oidcUsername, "BART" ]
+
+  test <@ ctx.Response.StatusCode = 422 @>
+  test <@ (TestHost.readBody ctx).Contains "Another member already uses this username" @>
+  test <@ actual = None @>

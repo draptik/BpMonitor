@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Login through an OpenID Connect (OIDC) provider such as Authelia, as an option next to name and password. An admin links each member to their username at the provider on the Members page. Off by default; see "OIDC login" in the install guide.
+
 ## [1.19.3] - 2026-12-22
 
 ### Security

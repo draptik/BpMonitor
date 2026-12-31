@@ -57,29 +57,43 @@ let main args =
     let secureCookies = builder.Configuration.GetValue<bool>("BpMonitor:SecureCookies")
     let rememberMeDays = Config.readRememberMeDays builder.Configuration
 
-    builder.Services
-      .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
-      .AddCookie(fun o ->
-        o.LoginPath <- PathString("/login")
-        o.Cookie.HttpOnly <- true
-        // Lax (not Strict): a Strict cookie is withheld on top-level navigations that
-        // arrive from outside the site — e.g. tapping a BpMonitor link from another
-        // Android app — which looks like an unexplained logout even with "remember me"
-        // checked. Lax still withholds the cookie on cross-site POSTs, which is what
-        // matters here since the app has no antiforgery tokens.
-        o.Cookie.SameSite <- SameSiteMode.Lax
+    let oidc =
+      Config.readOidc builder.Configuration
+      |> Result.defaultWith (fun error -> failwith error)
 
-        o.Cookie.SecurePolicy <-
-          if secureCookies then
-            CookieSecurePolicy.Always
-          else
-            CookieSecurePolicy.SameAsRequest
+    let authentication =
+      builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
 
-        o.SlidingExpiration <- true
-        // Only takes effect for persistent ("remember me") logins; a non-persistent
-        // sign-in still produces a session cookie that dies with the browser process.
-        o.ExpireTimeSpan <- TimeSpan.FromDays(float rememberMeDays))
+    authentication.AddCookie(fun o ->
+      o.LoginPath <- PathString("/login")
+      o.Cookie.HttpOnly <- true
+      // Lax (not Strict): a Strict cookie is withheld on top-level navigations that
+      // arrive from outside the site — e.g. tapping a BpMonitor link from another
+      // Android app — which looks like an unexplained logout even with "remember me"
+      // checked. Lax still withholds the cookie on cross-site POSTs, which is what
+      // matters here since the app has no antiforgery tokens.
+      o.Cookie.SameSite <- SameSiteMode.Lax
+
+      o.Cookie.SecurePolicy <-
+        if secureCookies then
+          CookieSecurePolicy.Always
+        else
+          CookieSecurePolicy.SameAsRequest
+
+      o.SlidingExpiration <- true
+      // Only takes effect for persistent ("remember me") logins; a non-persistent
+      // sign-in still produces a session cookie that dies with the browser process.
+      o.ExpireTimeSpan <- TimeSpan.FromDays(float rememberMeDays))
     |> ignore
+
+    // Optional; the provider is only contacted when someone uses it, so it can be down at startup.
+    match oidc with
+    | Some settings ->
+      authentication.AddOpenIdConnect(OidcLogin.scheme, OidcLogin.configure settings)
+      |> ignore
+
+      Log.Information("OIDC login is on ({Authority})", settings.Authority)
+    | None -> ()
 
     // Data Protection keys encrypt/validate the auth cookie. Left unset, they land in
     // the container's ephemeral home directory, so a "remember me" cookie would stop

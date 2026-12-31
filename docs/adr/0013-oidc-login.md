@@ -31,6 +31,10 @@ OIDC provider such as Authelia is the server.
   credential stamp, so deactivation, admin changes and password resets still take effect at once.
   The login is always persistent, for `BpMonitor:RememberMeDays`.
 - **Admin rights stay in BpMonitor;** provider groups are ignored.
+- **Public URL:** the redirect URI and the link on the login page use the configured
+  `BpMonitor:Oidc:PublicUrl`. Behind a proxy the app doesn't reliably know its own address, and the
+  login has to start on the host it returns to, or its cookies are missing.
+- **Logout is local:** it ends the BpMonitor session, not the one at the provider.
 
 ## Alternatives considered
 
@@ -47,5 +51,5 @@ OIDC provider such as Authelia is the server.
 - `preferred_username` identifies a member, so **use only a provider where users can't change their
   own username**. Authelia with a user file meets this.
 - Blocking a user at the provider doesn't end a running BpMonitor session; deactivate the member in
-  BpMonitor as well.
+  BpMonitor as well. Removing the link on a member doesn't end one either.
 - Renaming a user at the provider means updating the member.

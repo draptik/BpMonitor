@@ -56,6 +56,7 @@ module MemberHandlers =
         true
         s.Member.EditMemberTitle
         (Routes.memberUpdate m.Id)
+        (oidcSettings ctx |> Option.map _.DisplayName)
         errors
         m)
       ctx
@@ -71,6 +72,15 @@ module MemberHandlers =
         let isAdmin = form.ContainsKey(FormFields.isAdmin)
         let isActive = form.ContainsKey(FormFields.isActive)
 
+        // The field is only on the form while OIDC is configured; without it, keep the stored value.
+        let oidcUsername =
+          if form.ContainsKey(FormFields.oidcUsername) then
+            match form[FormFields.oidcUsername].ToString().Trim() with
+            | "" -> None
+            | username -> Some username
+          else
+            existing.OidcUsername
+
         let renderError error edited =
           ctx.Response.StatusCode <- 422
           renderMemberForm admin [ error ] edited ctx
@@ -84,6 +94,7 @@ module MemberHandlers =
                   Name = ""
                   IsAdmin = isAdmin
                   IsActive = isActive
+                  OidcUsername = oidcUsername
               }
         | Ok valid ->
           let updated =
@@ -91,6 +102,7 @@ module MemberHandlers =
                 Name = valid.Name
                 IsAdmin = isAdmin
                 IsActive = isActive
+                OidcUsername = oidcUsername
             }
 
           let allMembers = (memberRepo ctx).GetAll()
@@ -100,6 +112,8 @@ module MemberHandlers =
 
           if FamilyMember.nameTaken allMembers updated then
             do! renderError s.Errors.NameAlreadyTaken updated
+          elif FamilyMember.oidcUsernameTaken allMembers updated then
+            do! renderError s.Errors.OidcUsernameAlreadyTaken updated
           elif not (FamilyMember.hasActiveAdmin afterEdit) then
             do! renderError s.Errors.AtLeastOneActiveAdmin updated
           else

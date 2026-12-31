@@ -21,6 +21,7 @@
     <Compile Include="HealthHandlers.fs" />
     <Compile Include="HealthProbe.fs" />
     <Compile Include="AuthHandlers.fs" />
+    <Compile Include="OidcLogin.fs" />
     <Compile Include="ReadingHandlers.fs" />
     <Compile Include="MemberHandlers.fs" />
     <Compile Include="MedicationHandlers.fs" />
@@ -33,6 +34,9 @@
     <PackageReference Include="FsToolkit.ErrorHandling" />
     <PackageReference Include="Falco" />
     <PackageReference Include="Falco.Markup" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.OpenIdConnect" />
+    <!-- Transitive via OpenIdConnect, which still asks for a version with CVE-2026-128145. -->
+    <PackageReference Include="Microsoft.Bcl.Cryptography" />
     <PackageReference Include="Serilog.AspNetCore" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
   </ItemGroup>

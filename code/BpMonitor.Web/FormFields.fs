@@ -15,6 +15,7 @@ module FormFields =
   let name = "Name"
   let isAdmin = "IsAdmin"
   let isActive = "IsActive"
+  let oidcUsername = "OidcUsername"
   // Login / password form
   let username = "Username"
   let password = "Password"

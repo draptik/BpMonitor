@@ -671,6 +671,11 @@ td.col-center {
   align-items: center;
 }
 
+/* Sits below the password form, so it needs the gap the form's own rows have. */
+.oidc-actions {
+  margin-top: 1rem;
+}
+
 .actions > * {
   margin-bottom: 0;
 }

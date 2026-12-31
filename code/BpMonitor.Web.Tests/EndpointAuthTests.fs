@@ -15,6 +15,7 @@ let private anonymousRoutes =
       "POST", Routes.login
       "GET", "/login/{id:int}"
       "POST", "/login/{id:int}"
+      "GET", Routes.loginOidc
       "POST", Routes.logout
     ]
 

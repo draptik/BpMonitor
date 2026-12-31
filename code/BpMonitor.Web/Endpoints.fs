@@ -13,6 +13,7 @@ module Endpoints =
       post Routes.login AuthHandlers.loginWithCredentials
       get "/login/{id:int}" AuthHandlers.loginMember
       post "/login/{id:int}" AuthHandlers.loginSubmit
+      get Routes.loginOidc OidcLogin.start
       post Routes.logout AuthHandlers.logout
       // Authenticated: reading CRUD + app pages
       get Routes.home (AuthHandlers.protect ReadingHandlers.landing)

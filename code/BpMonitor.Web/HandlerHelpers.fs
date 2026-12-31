@@ -31,6 +31,11 @@ module HandlerHelpers =
   let minPasswordLength (ctx: HttpContext) =
     Config.readMinPasswordLength (ctx.RequestServices.GetRequiredService<IConfiguration>())
 
+  /// The OIDC settings, if OIDC login is on; startup already rejected an invalid configuration.
+  let oidcSettings (ctx: HttpContext) : OidcSettings option =
+    Config.readOidc (ctx.RequestServices.GetRequiredService<IConfiguration>())
+    |> Result.defaultValue None
+
   let timeProvider (ctx: HttpContext) =
     ctx.RequestServices.GetRequiredService<TimeProvider>()
 
