@@ -11,6 +11,7 @@ type MemberRecord =
     IsActive: bool
     PasswordHash: string
     SetupCodeHash: string
+    OidcUsername: string
     Language: string
     SystolicGoalMin: int
     SystolicGoalMax: int

@@ -12,6 +12,7 @@ module private MemberDefaults =
         IsAdmin = true
         IsActive = true
         Credential = NoCredential
+        OidcUsername = None
         Goal = GoalRange.defaults
         Language = Language.defaultLanguage
         CreatedAt = DateTimeOffset.MinValue

@@ -51,6 +51,7 @@ type FamilyMember = {
     IsAdmin:      bool
     IsActive:     bool
     Credential:   Credential      // Password hash | PendingSetup (setup code hash) | NoCredential — see ADR 0012
+    OidcUsername: string option   // username at the OIDC provider, set by an admin — see ADR 0013
     Goal:         GoalRange       // per-member systolic/diastolic chart goal range
     Language:     Language        // per-member UI language (English | German)
     CreatedAt:    DateTimeOffset
@@ -137,6 +138,7 @@ graph TD
 - Repository interfaces: `IReadingRepository` (member-scoped), `IFamilyMemberRepository`, `IMedicationRepository` (member-scoped)
 - `Medication.parse` — applicative validation (name non-empty, end date on/after start date); `Medication.overlapping from until` — filters to medications whose `[StartDate, EndDate]` interval intersects a date window (ongoing medications, `EndDate = None`, always match forward)
 - `FamilyMember.hasActiveAdmin` — invariant: ≥1 member with `IsAdmin = true` and `IsActive = true`
+- `FamilyMember.tryFindByOidcUsername` / `oidcUsernameTaken` — maps an OIDC username to an active member and keeps it unique (ADR 0013; the login itself isn't wired into Web yet)
 - `FamilyMember.isClaimed` — true when `Credential` is `Password`
 - `GoalRange` — per-member systolic/diastolic chart goal range; `GoalRange.defaults` (90–140 / 60–90) and `GoalRange.create` (enforces min < max for each pair)
 - `PasswordHashing` — PBKDF2-SHA256 hash/verify

@@ -36,6 +36,7 @@ let mkMember id name isAdmin isActive : FamilyMember =
     IsAdmin = isAdmin
     IsActive = isActive
     Credential = NoCredential
+    OidcUsername = None
     Goal = GoalRange.defaults
     Language = English
     CreatedAt = DateTimeOffset.MinValue

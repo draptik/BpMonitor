@@ -45,6 +45,7 @@ let defaultMember: FamilyMember =
     IsAdmin = true
     IsActive = true
     Credential = NoCredential
+    OidcUsername = None
     Goal = GoalRange.defaults
     Language = English
     CreatedAt = DateTimeOffset.MinValue

@@ -59,6 +59,7 @@ module SchemaMigrations =
         "IsActive" INTEGER NOT NULL DEFAULT 1,
         "PasswordHash" TEXT NOT NULL DEFAULT '',
         "SetupCodeHash" TEXT NOT NULL DEFAULT '',
+        "OidcUsername" TEXT NOT NULL DEFAULT '',
         "Language" TEXT NOT NULL DEFAULT '{Language.code Language.defaultLanguage}',
         "SystolicGoalMin" INTEGER NOT NULL DEFAULT {goal.SystolicMin},
         "SystolicGoalMax" INTEGER NOT NULL DEFAULT {goal.SystolicMax},
@@ -148,6 +149,8 @@ module SchemaMigrations =
     addColumnIfMissing ctx "Members" "PasswordHash" "TEXT" ""
     // Add SetupCodeHash for one-time claim codes (ADR 0012; empty string = no code issued).
     addColumnIfMissing ctx "Members" "SetupCodeHash" "TEXT" ""
+    // Add OidcUsername for OIDC login (ADR 0013; empty string = not mapped).
+    addColumnIfMissing ctx "Members" "OidcUsername" "TEXT" ""
     // Add Language for per-member UI language (defaults to English on legacy DBs).
     addColumnIfMissing ctx "Members" "Language" "TEXT" (Language.code Language.defaultLanguage)
     // Add goal-range columns, preset to the paper's recommended range (GoalRange.defaults).

@@ -83,6 +83,39 @@ let ``nameTaken is false when a member keeps their own name in a different case`
   let members = [ mkMember 1 "Bart" false true ]
   test <@ not (FamilyMember.nameTaken members (mkMember 1 "BART" false true)) @>
 
+let private withOidc username (m: FamilyMember) = { m with OidcUsername = Some username }
+
+[<Fact>]
+let ``oidcUsernameTaken is true when another member has the same username, ignoring case and spaces`` () =
+  let members = [ mkMember 1 "Bart" false true |> withOidc "bart" ]
+  let candidate = mkMember 2 "Lisa" false true |> withOidc " BART "
+  test <@ FamilyMember.oidcUsernameTaken members candidate @>
+
+[<Fact>]
+let ``oidcUsernameTaken is false when a member keeps their own username`` () =
+  let bart = mkMember 1 "Bart" false true |> withOidc "bart"
+  test <@ not (FamilyMember.oidcUsernameTaken [ bart ] bart) @>
+
+[<Fact>]
+let ``oidcUsernameTaken is false for members without a username`` () =
+  let members = [ mkMember 1 "Bart" false true ]
+  test <@ not (FamilyMember.oidcUsernameTaken members (mkMember 2 "Lisa" false true)) @>
+
+[<Fact>]
+let ``tryFindByOidcUsername finds the mapped member, ignoring case`` () =
+  let bart = mkMember 1 "Bart" false true |> withOidc "bart"
+  let lisa = mkMember 2 "Lisa" false true |> withOidc "lisa"
+  test <@ FamilyMember.tryFindByOidcUsername "Lisa" [ bart; lisa ] = Some lisa @>
+
+[<Fact>]
+let ``tryFindByOidcUsername ignores an unmapped member whose name matches`` () =
+  test <@ FamilyMember.tryFindByOidcUsername "bart" [ mkMember 1 "bart" false true ] = None @>
+
+[<Fact>]
+let ``tryFindByOidcUsername ignores an inactive member`` () =
+  let bart = mkMember 1 "Bart" false false |> withOidc "bart"
+  test <@ FamilyMember.tryFindByOidcUsername "bart" [ bart ] = None @>
+
 [<Fact>]
 let ``credentialStamp changes when the password hash changes`` () =
   test

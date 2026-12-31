@@ -20,6 +20,8 @@ type FamilyMember =
     IsAdmin: bool
     IsActive: bool
     Credential: Credential
+    /// Username at the OIDC provider that signs in as this member (see ADR 0013).
+    OidcUsername: string option
     Goal: GoalRange
     Language: Language
     CreatedAt: DateTimeOffset
@@ -40,6 +42,7 @@ module FamilyMember =
           IsAdmin = isAdmin
           IsActive = true
           Credential = NoCredential
+          OidcUsername = None
           Goal = GoalRange.defaults
           Language = Language.defaultLanguage
           CreatedAt = DateTimeOffset.MinValue
@@ -51,13 +54,28 @@ module FamilyMember =
   let hasActiveAdmin (members: FamilyMember list) =
     members |> List.exists (fun m -> m.IsAdmin && m.IsActive)
 
+  let private sameName (a: string) (b: string) =
+    a.Trim().Equals(b.Trim(), StringComparison.OrdinalIgnoreCase)
+
   /// Returns true when a different member (by Id) already uses the candidate's name,
   /// ignoring case and surrounding spaces — login looks members up the same way.
   let nameTaken (members: FamilyMember list) (candidate: FamilyMember) =
     members
-    |> List.exists (fun m ->
-      m.Id <> candidate.Id
-      && m.Name.Trim().Equals(candidate.Name.Trim(), StringComparison.OrdinalIgnoreCase))
+    |> List.exists (fun m -> m.Id <> candidate.Id && sameName m.Name candidate.Name)
+
+  let private hasOidcUsername (username: string) (m: FamilyMember) =
+    m.OidcUsername |> Option.exists (sameName username)
+
+  /// Like `nameTaken`, for the OIDC username; members without one never clash.
+  let oidcUsernameTaken (members: FamilyMember list) (candidate: FamilyMember) =
+    candidate.OidcUsername
+    |> Option.exists (fun username ->
+      members
+      |> List.exists (fun m -> m.Id <> candidate.Id && hasOidcUsername username m))
+
+  /// The active member mapped to this OIDC username; never falls back to the member's name.
+  let tryFindByOidcUsername (username: string) (members: FamilyMember list) =
+    members |> List.tryFind (fun m -> m.IsActive && hasOidcUsername username m)
 
   /// A short fingerprint of the credential for the session cookie; it changes on every
   /// password reset or new password (the hash is salted), which revokes older sessions.
