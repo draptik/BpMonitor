@@ -7,9 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.20.0-rc1] - 2027-01-01
+
 ### Added
 
 - Login through an OpenID Connect (OIDC) provider such as Authelia, as an option next to name and password. An admin links each member to their username at the provider on the Members page. Off by default; see "OIDC login" in the install guide.
+- **Deployment:** the database gets one new column for the provider username. This happens automatically on the first start; no manual migration needed.
+- **Deployment:** no configuration changes are needed unless you want to use OIDC login, which is set up with the new `BpMonitor__Oidc__*` settings.
 
 ## [1.19.3] - 2026-12-22
 
@@ -677,7 +681,8 @@ First stable release of the BpMonitor web app.
 
 - Initial GitHub release workflow and `install.sh` for automated deployment.
 
-[Unreleased]: https://github.com/draptik/BpMonitor/compare/v1.19.3...HEAD
+[Unreleased]: https://github.com/draptik/BpMonitor/compare/v1.20.0-rc1...HEAD
+[1.20.0-rc1]: https://github.com/draptik/BpMonitor/compare/v1.19.3...v1.20.0-rc1
 [1.19.3]: https://github.com/draptik/BpMonitor/compare/v1.19.2...v1.19.3
 [1.19.2]: https://github.com/draptik/BpMonitor/compare/v1.19.1...v1.19.2
 [1.19.1]: https://github.com/draptik/BpMonitor/compare/v1.19.0...v1.19.1
