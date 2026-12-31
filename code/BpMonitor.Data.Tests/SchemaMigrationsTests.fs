@@ -7,6 +7,7 @@ open Xunit
 open Swensen.Unquote
 open Microsoft.Data.Sqlite
 open Microsoft.EntityFrameworkCore
+open BpMonitor.Core
 open BpMonitor.Data
 open BpMonitor.TestSupport
 
@@ -220,6 +221,30 @@ let ``apply adds an empty SetupCodeHash column to a legacy Members table`` () =
 
   let m = ctx.Members |> Seq.exactlyOne
   test <@ m.SetupCodeHash = "" @>
+
+[<Fact>]
+let ``apply upgrades a 1.19 database without OIDC usernames and keeps the member's password`` () =
+  use connection = new SqliteConnection("DataSource=:memory:")
+  connection.Open()
+
+  let options =
+    DbContextOptionsBuilder<BpMonitorDbContext>().UseSqlite(connection).Options
+
+  use ctx = new BpMonitorDbContext(options)
+  SchemaMigrations.apply TimeProvider.System ctx
+
+  ctx.Database.ExecuteSqlRaw(
+    "UPDATE \"Members\" SET \"PasswordHash\" = 'hashed'; ALTER TABLE \"Members\" DROP COLUMN \"OidcUsername\""
+  )
+  |> ignore
+
+  SchemaMigrations.apply TimeProvider.System ctx
+
+  let repo =
+    EfFamilyMemberRepository(ctx, TimeProvider.System) :> IFamilyMemberRepository
+
+  let m = repo.GetAll() |> List.exactlyOne
+  test <@ m.OidcUsername = None && m.Credential = Password "hashed" @>
 
 [<Fact>]
 let ``apply is idempotent - calling it twice does not create duplicate members`` () =

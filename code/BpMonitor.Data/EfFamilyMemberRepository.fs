@@ -20,6 +20,11 @@ module private MemberMapping =
           PendingSetup r.SetupCodeHash
         else
           NoCredential
+      OidcUsername =
+        if String.IsNullOrEmpty r.OidcUsername then
+          None
+        else
+          Some r.OidcUsername
       Goal =
         {
           SystolicMin = r.SystolicGoalMin
@@ -48,6 +53,7 @@ module private MemberMapping =
         | PendingSetup hash -> hash
         | Password _
         | NoCredential -> ""
+      OidcUsername = m.OidcUsername |> Option.defaultValue ""
       Language = Language.code m.Language
       SystolicGoalMin = m.Goal.SystolicMin
       SystolicGoalMax = m.Goal.SystolicMax

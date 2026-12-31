@@ -11,13 +11,14 @@ let private customGoal = mkGoal 100 130 65 85
 // Non-default in every field an update could clobber, so a full-record write shows.
 let private seedGoal = mkGoal 95 135 62 88
 
-/// Adds a member with non-default IsActive, Language and Goal; returns it as stored.
+/// Adds a member with non-default IsActive, OidcUsername, Language and Goal; returns it as stored.
 let private seedCustomized (repo: IFamilyMemberRepository) =
   let added = repo.Add(mkMember 0 "Alice" true true)
 
   repo.Update
     { added with
         IsActive = false
+        OidcUsername = Some "alice"
         Language = German
         Goal = seedGoal
     }
@@ -68,6 +69,24 @@ let ``Update modifies the stored member`` (impl: string) =
   let added = repo.Add(mkMember 0 "Alice" true true)
   repo.Update { added with Name = "Alicia" }
   test <@ (repo.GetById added.Id).Value.Name = "Alicia" @>
+
+[<Theory>]
+[<InlineData("InMemory")>]
+[<InlineData("Ef")>]
+let ``Add stores the OIDC username and Update can remove it again`` (impl: string) =
+  let repo, scope = RepositoryImplementations.memberRepo impl
+  use _ = scope
+
+  let added =
+    repo.Add
+      { mkMember 0 "Alice" true true with
+          OidcUsername = Some "alice"
+      }
+
+  test <@ (repo.GetById added.Id).Value.OidcUsername = Some "alice" @>
+
+  repo.Update { added with OidcUsername = None }
+  test <@ (repo.GetById added.Id).Value.OidcUsername = None @>
 
 [<Theory>]
 [<InlineData("InMemory")>]
