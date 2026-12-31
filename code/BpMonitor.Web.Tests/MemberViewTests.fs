@@ -150,7 +150,7 @@ let ``memberForm prefills name and reflects IsAdmin and IsActive`` () =
     }
 
   let html =
-    renderHtml (MemberViews.memberForm s Routes.members "Me" true "Edit member" (Routes.memberUpdate 3) [] m)
+    renderHtml (MemberViews.memberForm s Routes.members "Me" true "Edit member" (Routes.memberUpdate 3) None [] m)
 
   test <@ html.Contains "value=\"Bob\"" @>
   test <@ html.Contains $"action=\"{Routes.memberUpdate 3}\"" @>
@@ -168,6 +168,7 @@ let ``memberForm renders errors`` () =
         true
         "Edit member"
         (Routes.memberUpdate 3)
+        None
         [ "At least one member must be an active admin" ]
         defaultMember
     )
@@ -191,6 +192,25 @@ let ``member form encodes quotes in the name's value attribute`` () =
     }
 
   let html =
-    renderHtml (MemberViews.memberForm s Routes.members "Me" true "Edit member" (Routes.memberUpdate 3) [] m)
+    renderHtml (MemberViews.memberForm s Routes.members "Me" true "Edit member" (Routes.memberUpdate 3) None [] m)
 
   test <@ html.Contains "value=\"x&quot; onmouseover=&quot;alert(1)\"" @>
+
+let private memberFormHtml oidcName =
+  let m =
+    { defaultMember with
+        OidcUsername = Some "bart"
+    }
+
+  renderHtml (MemberViews.memberForm s Routes.members "Me" true "Edit member" (Routes.memberUpdate 1) oidcName [] m)
+
+[<Fact>]
+let ``memberForm prefills the OIDC username when OIDC is configured`` () =
+  let html = memberFormHtml (Some "Authelia")
+
+  test <@ html.Contains "Username at Authelia" @>
+  test <@ html.Contains "value=\"bart\"" @>
+
+[<Fact>]
+let ``memberForm hides the OIDC username when OIDC isn't configured`` () =
+  test <@ not ((memberFormHtml None).Contains FormFields.oidcUsername) @>

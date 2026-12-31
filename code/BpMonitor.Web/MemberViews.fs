@@ -121,7 +121,8 @@ module MemberViews =
       ]
 
   /// Shared add/edit form for family members. `action` is the POST target; `errors`
-  /// are rendered above the fields when re-displaying after a failed submit.
+  /// are rendered above the fields when re-displaying after a failed submit. `oidcName`
+  /// is the OIDC provider's display name; without one there's no OIDC username field.
   let memberForm
     (s: LocalizedStrings)
     (active: string)
@@ -129,6 +130,7 @@ module MemberViews =
     (isAdmin: bool)
     (title: string)
     (action: string)
+    (oidcName: string option)
     (errors: string list)
     (m: FamilyMember)
     : XmlNode =
@@ -151,6 +153,14 @@ module MemberViews =
           [ Attr.method "post"; Attr.action action ]
           [
             ViewLayout.field s.Shell.Name FormFields.name m.Name "text"
+            match oidcName with
+            | Some provider ->
+              ViewLayout.field
+                (s.Member.OidcUsername provider)
+                FormFields.oidcUsername
+                (m.OidcUsername |> Option.defaultValue "")
+                "text"
+            | None -> ()
             Elem.div
               [ Attr.class' "field" ]
               [

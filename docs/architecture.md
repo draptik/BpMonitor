@@ -35,7 +35,7 @@ code/
 | Validation | `FsToolkit.ErrorHandling` — applicative validation with `Validation<'ok, 'err>` |
 | Architecture | Clean Architecture (Core has zero dependencies on other projects) |
 | Architecture tests | ArchUnit (via `BpMonitor.Arch.Tests`) |
-| E2E tests | Playwright .NET (via `BpMonitor.Web.E2E.Tests`) — one shared out-of-process `BpMonitor.Web` instance and one Chromium + one Firefox browser for the whole assembly; each test class gets its own family member for isolation, not its own app |
+| E2E tests | Playwright .NET (via `BpMonitor.Web.E2E.Tests`) — one shared out-of-process `BpMonitor.Web` instance and one Chromium + one Firefox browser for the whole assembly; each test class gets its own family member for isolation, not its own app. `FakeOidcProvider` stands in for Authelia |
 | Test runner | xUnit v3 on Microsoft.Testing.Platform (MTP) — all 7 test projects run in parallel via `dotnet test` (default `--max-parallel-test-modules` = CPU count) |
 | Test coverage | `Microsoft.Testing.Extensions.CodeCoverage` — Cobertura output, one file per test project |
 | Benchmarks | BenchmarkDotNet in `BpMonitor.Benchmarks`, run locally with `mise run bench` (not in CI); `Lowess.Reference` is the baseline for `Lowess.smooth` |
@@ -138,7 +138,7 @@ graph TD
 - Repository interfaces: `IReadingRepository` (member-scoped), `IFamilyMemberRepository`, `IMedicationRepository` (member-scoped)
 - `Medication.parse` — applicative validation (name non-empty, end date on/after start date); `Medication.overlapping from until` — filters to medications whose `[StartDate, EndDate]` interval intersects a date window (ongoing medications, `EndDate = None`, always match forward)
 - `FamilyMember.hasActiveAdmin` — invariant: ≥1 member with `IsAdmin = true` and `IsActive = true`
-- `FamilyMember.tryFindByOidcUsername` / `oidcUsernameTaken` — maps an OIDC username to an active member and keeps it unique (ADR 0013; the login itself isn't wired into Web yet)
+- `FamilyMember.tryFindByOidcUsername` / `oidcUsernameTaken` — maps an OIDC username to an active member and keeps it unique (ADR 0013)
 - `FamilyMember.isClaimed` — true when `Credential` is `Password`
 - `GoalRange` — per-member systolic/diastolic chart goal range; `GoalRange.defaults` (90–140 / 60–90) and `GoalRange.create` (enforces min < max for each pair)
 - `PasswordHashing` — PBKDF2-SHA256 hash/verify
@@ -177,9 +177,10 @@ graph TD
 
 - Falco web application on `0.0.0.0:5000`; server-rendered HTML via `Falco.Markup`, htmx for partial updates, scoped `DbContext` per request
 - **Auth:** ASP.NET Core cookie auth with per-member PBKDF2-SHA256 passwords; unclaimed members claim their account with a one-time setup code (ADR 0012). The cookie carries a credential stamp that is re-checked on every request, so deactivation, admin changes and password resets take effect immediately. `protect` / `withAdmin` combinators guard routes
+- **OIDC login (optional, ADR 0013):** `OidcLogin.fs`, on when `BpMonitor:Oidc:*` is set (`Config.readOidc`; an incomplete set stops the start). Authorization code flow with PKCE via `Microsoft.AspNetCore.Authentication.OpenIdConnect`; ends in the same cookie as a password login. The redirect URI comes from `PublicUrl`, not from the request, because the app doesn't see the proxy's HTTPS. Failures return to `/login?oidcError=…`
 - **Cookie policy:** `SameSite=Lax` (not `Strict`) so links opened from other apps keep the session. "Remember me" makes the cookie persistent for `BpMonitor:RememberMeDays`, sliding. Data Protection keys persist under `BpMonitor:DataProtectionKeyPath`, otherwise every container redeploy invalidates the cookie
 - **Isolation:** each member sees only their own readings; admins manage members via `/members` but not their readings
-- **Routes:** `/` hub, `/add`, `/readings*`, `/history`, `/recent` (+ `/recent/full`), `/trends*`, `/settings` (+ `/settings/language`), `/medications*`, `/members*`, `/export`, `/export.csv`, `/login*`, `POST /logout`, anonymous `GET /health`
+- **Routes:** `/` hub, `/add`, `/readings*`, `/history`, `/recent` (+ `/recent/full`), `/trends*`, `/settings` (+ `/settings/language`), `/medications*`, `/members*`, `/export`, `/export.csv`, `/login*` (incl. `/login/oidc` and its callback), `POST /logout`, anonymous `GET /health`
 - **Language:** `LocalizedStrings` is resolved per request from the member's `Language` → `bpmonitor_lang` cookie → `Accept-Language` → `BpMonitor:DefaultLanguage` → English, as an explicit function call rather than `RequestLocalizationMiddleware` (ADR 0008)
 - **`/health`:** `200`/`503` depending on `Database.CanConnect()`; the container health check runs `dotnet BpMonitor.Web.dll --healthcheck` (`HealthProbe.fs`) because the chiseled image has no shell or curl
 - **`/settings`:** the member's own goal range and medications (CRUD in `MedicationHandlers.fs`), as collapsible sections whose open state `details-memory.js` remembers

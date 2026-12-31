@@ -21,6 +21,7 @@ services:
     environment:
       - TZ=Europe/Berlin
       # - BpMonitor__RememberMeDays=30  # "remember me" login duration, days (1-400)
+      # - BpMonitor__Oidc__Authority=https://auth.example.org  # optional OIDC login, see docs/install.md
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "dotnet", "BpMonitor.Web.dll", "--healthcheck"]

@@ -139,6 +139,7 @@ type AppFixture() =
   let mutable dbPath = ""
   let mutable appLogWriter: StreamWriter = null
   let mutable adminClient: HttpClient = null
+  let oidcProvider = new FakeOidcProvider()
   let capturedLines = Queue<string>()
   let captureLock = obj ()
   let memberLock = new SemaphoreSlim(1, 1)
@@ -302,6 +303,9 @@ type AppFixture() =
       psi.EnvironmentVariables["ConnectionStrings__DefaultConnection"] <- $"Data Source={dbPath}"
       psi.EnvironmentVariables["BpMonitor__SeedDemoData"] <- "false"
 
+      for name, value in oidcProvider.AppSettings this.BaseUrl do
+        psi.EnvironmentVariables[name] <- value
+
       let proc = new Process(StartInfo = psi)
 
       proc.OutputDataReceived.Add(fun e ->
@@ -342,6 +346,7 @@ type AppFixture() =
         if not (File.Exists appDll) then
           failwith $"BpMonitor.Web build output not found at {appDll} — build the solution first."
 
+        do! oidcProvider.StartAsync()
         do! this.StartAppAsync(webProjectDir, appDll, attemptsLeft = 3)
         do! this.ClaimAdminAsync()
 
@@ -396,6 +401,8 @@ type AppFixture() =
               webProcess.WaitForExit(5000) |> ignore
 
             Task.CompletedTask)
+
+        do! attempt (fun () -> (oidcProvider :> IAsyncDisposable).DisposeAsync().AsTask())
 
         do!
           attempt (fun () ->

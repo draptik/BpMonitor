@@ -4,6 +4,18 @@ open System
 open Microsoft.Extensions.Configuration
 open BpMonitor.Core
 
+/// The optional OIDC login (ADR 0013).
+type OidcSettings =
+  {
+    Authority: string
+    ClientId: string
+    ClientSecret: string
+    /// Where browsers reach this app, without a trailing slash; the provider redirects back here.
+    PublicUrl: string
+    /// Provider name shown to users, e.g. "Authelia".
+    DisplayName: string
+  }
+
 /// Configuration helpers for the web host.
 module Config =
   /// `key` as an int, or `fallback` when it's unset or not an int.
@@ -47,6 +59,50 @@ module Config =
     match config["BpMonitor:DefaultLanguage"] with
     | null -> Language.defaultLanguage
     | v -> Language.tryParse v |> Option.defaultValue Language.defaultLanguage
+
+  let private tryHttpUrl (value: string) : Uri option =
+    match Uri.TryCreate(value, UriKind.Absolute) with
+    | true, uri when uri.Scheme = Uri.UriSchemeHttps || uri.Scheme = Uri.UriSchemeHttp -> Some uri
+    | _ -> None
+
+  /// The OIDC settings, None when none are set, or an error for an incomplete or invalid set.
+  let readOidc (config: IConfiguration) : Result<OidcSettings option, string> =
+    let key name = $"BpMonitor:Oidc:{name}"
+
+    let get name =
+      config[key name] |> Option.ofObj |> Option.defaultValue "" |> _.Trim()
+
+    let isUnset name = get name = ""
+    let required = [ "Authority"; "ClientId"; "ClientSecret"; "PublicUrl" ]
+
+    if "DisplayName" :: required |> List.forall isUnset then
+      Ok None
+    else
+      match required |> List.filter isUnset |> List.map key with
+      | [] ->
+        match tryHttpUrl (get "Authority"), tryHttpUrl (get "PublicUrl") with
+        | None, _ -> Error "BpMonitor:Oidc:Authority must be an absolute URL"
+        | Some authority, _ when authority.Scheme = Uri.UriSchemeHttp && not authority.IsLoopback ->
+          Error "BpMonitor:Oidc:Authority must use https"
+        | _, None -> Error "BpMonitor:Oidc:PublicUrl must be an absolute URL"
+        | Some _, Some _ ->
+          Ok(
+            Some
+              {
+                Authority = get "Authority"
+                ClientId = get "ClientId"
+                ClientSecret = get "ClientSecret"
+                PublicUrl = (get "PublicUrl").TrimEnd('/')
+                DisplayName =
+                  if isUnset "DisplayName" then
+                    "OpenID Connect"
+                  else
+                    get "DisplayName"
+              }
+          )
+      | missing ->
+        let list = String.concat ", " missing
+        Error $"Incomplete OIDC configuration, missing: {list}"
 
   /// Human-readable validation messages for range errors.
   let formatValidationErrors (s: LocalizedStrings) (ranges: ReadingRanges) (errors: ValidationError list) =

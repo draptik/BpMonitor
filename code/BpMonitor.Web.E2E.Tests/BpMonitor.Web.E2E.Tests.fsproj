@@ -5,6 +5,12 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- Hosts FakeOidcProvider. -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="FakeOidcProvider.fs" />
     <Compile Include="WebAppFixture.fs" />
     <Compile Include="AssemblyInfo.fs" />
     <Compile Include="SmokeTests.fs" />
@@ -20,6 +26,7 @@
     <Compile Include="RecentRangeFilterTests.fs" />
     <Compile Include="MedicationsHoverLoopTests.fs" />
     <Compile Include="MobileOverflowTests.fs" />
+    <Compile Include="OidcLoginTests.fs" />
   </ItemGroup>
 
   <ItemGroup>

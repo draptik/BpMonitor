@@ -353,7 +353,7 @@ module ViewLayout =
     Elem.div
       [ Attr.class' "field" ]
       [
-        Elem.label [ Attr.for' name ] [ Text.raw labelText ]
+        Elem.label [ Attr.for' name ] [ Text.enc labelText ]
         Elem.input [ Attr.type' inputType; Attr.id name; Attr.name name; encAttr "value" value ]
       ]
 

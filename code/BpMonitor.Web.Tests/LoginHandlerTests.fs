@@ -5,6 +5,7 @@ open Xunit
 open Swensen.Unquote
 open FsCheck.FSharp
 open FsCheck.Xunit
+open Microsoft.AspNetCore.Http
 open Microsoft.Extensions.DependencyInjection
 open BpMonitor.Core
 open BpMonitor.Web
@@ -408,3 +409,28 @@ let ``resetPassword sets member to unclaimed`` () =
   let memberRepo = ctx.RequestServices.GetRequiredService<IFamilyMemberRepository>()
   let saved = memberRepo.GetById(1) |> Option.get
   test <@ not (FamilyMember.isClaimed saved) @>
+
+[<Fact>]
+let ``loginPage offers the OIDC login when it's configured`` () =
+  let ctx = TestHost.contextWithConfig TestHost.oidcSettings []
+  TestHost.run AuthHandlers.loginPage ctx
+
+  test <@ (TestHost.readBody ctx).Contains "Sign in with Authelia" @>
+
+[<Theory>]
+[<InlineData("not-mapped", "No active member")>]
+[<InlineData("failed", "Signing in with Authelia failed")>]
+let ``loginPage explains a failed OIDC login`` (reason: string) (expected: string) =
+  let ctx = TestHost.contextWithConfig TestHost.oidcSettings []
+  ctx.Request.QueryString <- QueryString $"?oidcError={reason}"
+  TestHost.run AuthHandlers.loginPage ctx
+
+  test <@ (TestHost.readBody ctx).Contains expected @>
+
+[<Fact>]
+let ``loginPage ignores an unknown OIDC error`` () =
+  let ctx = TestHost.contextWithConfig TestHost.oidcSettings []
+  ctx.Request.QueryString <- QueryString "?oidcError=%3Cscript%3E"
+  TestHost.run AuthHandlers.loginPage ctx
+
+  test <@ not ((TestHost.readBody ctx).Contains "role=\"alert\"") @>

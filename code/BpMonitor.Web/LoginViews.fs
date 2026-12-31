@@ -5,8 +5,22 @@ open BpMonitor.Core
 
 /// Server-rendered HTML views for unauthenticated login pages.
 module LoginViews =
-  /// Login page: username + password form.
-  let loginPage (s: LocalizedStrings) (errors: string list) : XmlNode =
+  /// An absolute link: the login has to start on the host the provider redirects back to.
+  let private oidcLink (s: LocalizedStrings) (oidc: OidcSettings) : XmlNode =
+    Elem.div
+      [ Attr.class' "actions oidc-actions" ]
+      [
+        Elem.a
+          [
+            ViewLayout.encAttr "href" $"{oidc.PublicUrl}{Routes.loginOidc}"
+            Attr.role "button"
+            Attr.class' "secondary outline oidc-login"
+          ]
+          [ Text.enc (s.Login.SignInWith oidc.DisplayName) ]
+      ]
+
+  /// Login page: username + password form, plus the OIDC link when OIDC is configured.
+  let loginPage (s: LocalizedStrings) (oidc: OidcSettings option) (errors: string list) : XmlNode =
     ViewLayout.loginLayout
       s
       $"{s.Login.PageTitle} — BpMonitor"
@@ -54,6 +68,9 @@ module LoginViews =
               ]
             Elem.div [ Attr.class' "actions" ] [ Elem.button [ Attr.type' "submit" ] [ Text.raw s.Login.SignIn ] ]
           ]
+        match oidc with
+        | Some settings -> oidcLink s settings
+        | None -> ()
       ]
 
   /// Login form for a specific member. Shows a claim form (setup code + password + confirm)

@@ -108,7 +108,17 @@ module AuthHandlers =
   // ── Login / logout ──
 
   let loginPage: HttpContext -> Task =
-    fun ctx -> htmlResponse (LoginViews.loginPage (strings ctx) []) ctx
+    fun ctx ->
+      let s = strings ctx
+      let oidc = oidcSettings ctx
+
+      let errors =
+        match oidc, queryStr ctx Routes.oidcErrorParam |> Option.bind OidcLoginError.tryParse with
+        | Some settings, Some NotMapped -> [ s.Login.OidcNotMapped settings.DisplayName ]
+        | Some settings, Some Failed -> [ s.Login.OidcFailed settings.DisplayName ]
+        | _ -> []
+
+      htmlResponse (LoginViews.loginPage s oidc errors) ctx
 
   /// Signs `m` in, remembers their language for the login page, and goes home.
   let private signIn (m: FamilyMember) (rememberMe: bool) (ctx: HttpContext) : Task =
@@ -204,7 +214,7 @@ module AuthHandlers =
         match found with
         | None ->
           ctx.Response.StatusCode <- 401
-          do! htmlResponse (LoginViews.loginPage s [ s.Login.InvalidNameOrPassword ]) ctx
+          do! htmlResponse (LoginViews.loginPage s (oidcSettings ctx) [ s.Login.InvalidNameOrPassword ]) ctx
         | Some m ->
           match m.Credential with
           | Password hash ->
@@ -214,7 +224,7 @@ module AuthHandlers =
                 password
                 hash
                 rememberMe
-                (fun s -> LoginViews.loginPage s [ s.Login.InvalidNameOrPassword ])
+                (fun s -> LoginViews.loginPage s (oidcSettings ctx) [ s.Login.InvalidNameOrPassword ])
                 ctx
           | PendingSetup _
           | NoCredential ->
