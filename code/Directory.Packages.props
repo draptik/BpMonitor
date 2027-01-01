@@ -37,7 +37,7 @@
   </ItemGroup>
   <ItemGroup Label="Test - PBT">
     <PackageVersion Include="FsCheck" Version="3.6.0" />
-    <PackageVersion Include="FsCheck.Xunit.v3" Version="3.6.0" />
+    <PackageVersion Include="FsCheck.Xunit.v3" Version="3.6.1" />
   </ItemGroup>
   <ItemGroup Label="Test - Arch">
     <PackageVersion Include="TngTech.ArchUnitNET.xUnit" Version="0.13.5" />
